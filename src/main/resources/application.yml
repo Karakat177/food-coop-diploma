@@ -1,0 +1,73 @@
+spring:
+  application.name: foodcoop
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/foodcoop}
+    username: ${DB_USER:foodcoop}
+    password: ${DB_PASSWORD:foodcoop}
+    hikari.maximum-pool-size: 20
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+    properties.hibernate.jdbc.time_zone: UTC
+  flyway:
+    # migrations of different modules may arrive in any order; new ones start at 401
+    out-of-order: true
+  quartz:
+    job-store-type: jdbc
+    jdbc.initialize-schema: never
+    properties:
+      org.quartz.jobStore.driverDelegateClass: org.quartz.impl.jdbcjobstore.PostgreSQLDelegate
+      org.quartz.threadPool.threadCount: 4
+  messages:
+    basename: messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+  servlet.multipart:
+    max-file-size: 5MB
+    max-request-size: 6MB
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+
+management.endpoints.web.exposure.include: health
+
+springdoc.swagger-ui.path: /swagger
+
+app:
+  zone: Asia/Almaty
+  jwt:
+    secret: ${JWT_SECRET}
+    ttl: 12h
+  # first administrator, created on start-up if the table has none
+  admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+  otp:
+    ttl: 5m
+    max-attempts: 3
+    block: 5m
+    resend-after: 30s
+    # returns the SMS code in the response; only for demo and tests
+    expose-code: false
+  kaspi:
+    webhook-secret: ${KASPI_WEBHOOK_SECRET}
+    sandbox: ${KASPI_SANDBOX:false}
+  pools:
+    payment-timeout: 2h
+    search-radius-m: 2000
+    merge-radius-m: 1000
+  sharing:
+    early-access: 30m
+    reservation-hold: 3h
+    free-per-day: 2
+  storage:
+    # "local" keeps files in a folder, "minio" uses S3-compatible storage
+    type: ${STORAGE_TYPE:local}
+    local-dir: ${STORAGE_DIR:./data/files}
+    endpoint: ${MINIO_ENDPOINT:}
+    access-key: ${MINIO_ACCESS_KEY:}
+    secret-key: ${MINIO_SECRET_KEY:}
+    bucket: ${MINIO_BUCKET:foodcoop}
+  require-https: ${REQUIRE_HTTPS:false}
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173}

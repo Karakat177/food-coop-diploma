@@ -1,0 +1,12 @@
+app:
+  jwt.secret: test-secret-test-secret-test-secret-0123456789
+  otp:
+    expose-code: true
+    resend-after: 0s
+  kaspi:
+    webhook-secret: test-webhook-secret
+    sandbox: true
+  admin:
+    email: admin@test.kz
+    password: admin-password
+  storage.local-dir: ./build/test-files

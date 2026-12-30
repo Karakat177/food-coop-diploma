@@ -76,13 +76,11 @@ A working prototype — mobile application, supplier web portal and backend — 
 
 Full comparison of alternatives: [docs/05-technology-comparison.md](docs/05-technology-comparison.md).
 
-## Current status — probationary period 1
+## Current status
 
-Documentation and design are complete: proposal, evidence of relevance, literature review, existing systems and technology comparisons, requirements, architecture and diagrams, UX prototype, verification plan, project management and risks, supervisor feedback.
+Analysis and design (stage 1) are submitted: tag [`pre-defense-1`](https://github.com/Karakat177/food-coop-diploma/tree/pre-defense-1).
 
-Implementation has not started — `src/` contains the project structure only. The next stage begins with the share allocation module, written test-first against tests T1–T7 of the verification plan.
-
-Submitted version: tag [`prob-period-1`](https://github.com/Karakat177/food-coop-diploma/tree/prob-period-1).
+Stage 2, backend: a first complete version covers all Must and Should functional requirements. Kaspi QR, SMS and push messages are local stubs behind interfaces. The mobile app and the web portal have not been started. Details, limits and open decisions: [docs/12-backend-guide.md](docs/12-backend-guide.md).
 
 ## Documentation
 
@@ -99,6 +97,7 @@ Submitted version: tag [`prob-period-1`](https://github.com/Karakat177/food-coop
 | 9 | [Verification and evaluation plan](docs/09-verification-plan.md) |
 | 10 | [Project management and risks](docs/10-project-management-risks.md) |
 | 11 | [Supervisor feedback](docs/11-supervisor-feedback.md) |
+| 12 | [Backend guide (in Russian)](docs/12-backend-guide.md) |
 
 ## Links
 
@@ -115,8 +114,11 @@ docs/          documentation, sections 01-11
 docs/prototype/  UX mockups of the key user scenarios
 diagrams/source/ editable diagram sources (.dot, .puml)
 diagrams/export/ rendered diagrams (.png, .svg)
-src/main/java/   backend source code
-src/test/java/   tests
+src/main/java/   backend source code, one package per module
+src/main/resources/db/  database migrations and demo data
+src/test/java/   unit and integration tests
+forecast/        weekly demand forecast (Python)
+scripts/demo.py  the demo scenario through the REST API
 config/          configuration examples
 ```
 
@@ -126,4 +128,26 @@ Every work item is a YouTrack task `DIP-N` with an assignee, expected outcome, a
 
 ## Setup, run and test
 
-Instructions will be added as soon as runnable code is available.
+**Demo with made-up data** (needs Docker with Compose 2.24+):
+
+```
+docker compose up --build        # then open http://localhost:8080/swagger
+python scripts/demo.py           # flour scenario: four families, one order
+```
+
+Portal accounts: `admin@demo.kz`, `supplier@demo.kz`, `bakery@demo.kz`, password `demo12345`. Families: `+77000000001` … `+77000000004`; the SMS code is returned in the response.
+
+**Without Docker for the backend** (needs JDK 21 and PostgreSQL 16 with PostGIS): create a database `foodcoop` owned by a superuser `foodcoop` with password `foodcoop`, then
+
+```
+SPRING_PROFILES_ACTIVE=demo ./gradlew bootRun                      # Linux, macOS
+$env:SPRING_PROFILES_ACTIVE="demo"; .\gradlew.bat bootRun           # Windows PowerShell
+```
+
+**Tests** (Docker must be running, or set `TEST_DB_URL` to an empty PostGIS database):
+
+```
+./gradlew check                  # tests and coverage; report in build/reports
+```
+
+Outside the demo profile the backend does not start without `JWT_SECRET` and `KASPI_WEBHOOK_SECRET`; see [config/.env.example](config/.env.example).

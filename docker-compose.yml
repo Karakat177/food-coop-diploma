@@ -1,0 +1,46 @@
+# Local demo:  docker compose up --build     → http://localhost:8080/swagger
+# Forecast:    docker compose run --rm forecast
+# The passwords below are for a local demo with made-up data only.
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    platform: linux/amd64   # no ARM build of this image; Apple Silicon runs it in emulation
+    environment:
+      POSTGRES_DB: foodcoop
+      POSTGRES_USER: foodcoop
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-foodcoop}
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U foodcoop -d foodcoop"]
+      interval: 5s
+      retries: 20
+
+  backend:
+    build: .
+    restart: on-failure
+    depends_on:
+      postgres: { condition: service_healthy }
+    env_file:
+      - { path: .env, required: false }
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE-demo}
+      DB_URL: jdbc:postgresql://postgres:5432/foodcoop
+      DB_USER: foodcoop
+      DB_PASSWORD: ${DB_PASSWORD:-foodcoop}
+      # files are kept in the "files" volume; for S3-compatible storage set STORAGE_TYPE=minio and MINIO_*
+      STORAGE_TYPE: local
+      STORAGE_DIR: /app/data/files
+    volumes: [files:/app/data]
+    ports: ["8080:8080"]
+
+  forecast:
+    build: ./forecast
+    profiles: [forecast]
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgresql://foodcoop:${DB_PASSWORD:-foodcoop}@postgres:5432/foodcoop
+
+volumes:
+  db:
+  files:
