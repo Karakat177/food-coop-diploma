@@ -1,0 +1,10 @@
+# Demo profile: made-up data, SMS codes in the response, Kaspi sandbox. Never use it with real users.
+spring.flyway.locations: classpath:db/migration,classpath:db/demo
+app:
+  jwt.secret: ${JWT_SECRET:demo-only-secret-change-me-0123456789abcdef}
+  otp:
+    expose-code: true
+    resend-after: 0s
+  kaspi:
+    webhook-secret: ${KASPI_WEBHOOK_SECRET:demo-only-webhook-secret}
+    sandbox: true

@@ -1,0 +1,29 @@
+# Who owns which part of the backend. GitHub asks the owner to review a pull request that changes it.
+# The last matching line wins.
+
+# Developer 3, Akbota: database, integration, infrastructure
+/src/main/java/kz/foodcoop/shared/          @akbota2007
+/src/main/java/kz/foodcoop/payments/        @akbota2007
+/src/main/java/kz/foodcoop/notifications/   @akbota2007
+/src/main/java/kz/foodcoop/analytics/       @akbota2007
+/src/test/java/kz/foodcoop/payments/        @akbota2007
+/src/main/resources/db/                     @akbota2007
+/forecast/                                  @akbota2007
+/.github/                                   @akbota2007
+/Dockerfile                                 @akbota2007
+/docker-compose.yml                         @akbota2007
+
+# Developer 2, Zharkynay: core business logic
+/src/main/java/kz/foodcoop/pools/           @Zharrrkynn
+/src/main/java/kz/foodcoop/catalogue/       @Zharrrkynn
+/src/main/java/kz/foodcoop/orders/          @Zharrrkynn
+/src/test/java/kz/foodcoop/pools/           @Zharrrkynn
+
+# Developer 1, Ibraim: authentication, users, middleware, food sharing
+/src/main/java/kz/foodcoop/users/                      @Karakat177
+/src/main/java/kz/foodcoop/foodsharing/                @Karakat177
+/src/main/java/kz/foodcoop/shared/ErrorHandler.java    @Karakat177
+/src/main/java/kz/foodcoop/shared/ApiException.java    @Karakat177
+/src/main/java/kz/foodcoop/shared/CurrentUser.java     @Karakat177
+/src/main/java/kz/foodcoop/shared/Role.java            @Karakat177
+/src/main/resources/messages*.properties               @Karakat177
